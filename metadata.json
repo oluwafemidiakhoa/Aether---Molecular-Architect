@@ -1,0 +1,8 @@
+{
+  "name": "Aether - Molecular Architect",
+  "description": "The universal biological intelligence interface. Unifying protein design, genomics, and molecular dynamics into a single sentient workbench powered by Gemini 3 Pro.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ]
+}

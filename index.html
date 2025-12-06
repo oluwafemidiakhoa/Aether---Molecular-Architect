@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AETHER | Molecular Architect</title>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Rajdhani', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            },
+            colors: {
+              science: {
+                950: '#02040a', // Almost black
+                900: '#0b101b', // Deep panel bg
+                800: '#161f32', // Border/lighter panel
+                500: '#3b82f6', // Primary Blue
+                400: '#60a5fa', // Blue highlight
+                accent: '#06b6d4', // Cyan
+              }
+            },
+            animation: {
+              'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'shimmer': 'shimmer 2.5s linear infinite',
+              'fade-in': 'fadeIn 0.5s ease-out forwards',
+              'fade-in-up': 'fadeInUp 0.7s ease-out forwards',
+            },
+            keyframes: {
+              shimmer: {
+                '0%': { backgroundPosition: '-1000px 0' },
+                '100%': { backgroundPosition: '1000px 0' }
+              },
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' }
+              },
+              fadeInUp: {
+                '0%': { opacity: '0', transform: 'translateY(10px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' }
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        background-color: #02040a;
+        color: #e2e8f0;
+        overflow: hidden;
+      }
+      
+      /* The "Panel" Look */
+      .sci-panel {
+        background: rgba(11, 16, 27, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      }
+      
+      .sci-panel-active {
+        border-color: rgba(6, 182, 212, 0.4);
+        background: rgba(11, 16, 27, 0.95);
+        box-shadow: 0 0 15px rgba(6, 182, 212, 0.1);
+      }
+
+      /* Subtle Grid Background */
+      .bg-blueprint {
+        background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 30px 30px;
+      }
+
+      /* Scrollbar */
+      .sci-scroll::-webkit-scrollbar {
+          width: 6px;
+          height: 6px;
+      }
+      .sci-scroll::-webkit-scrollbar-track {
+          background: #0b101b;
+      }
+      .sci-scroll::-webkit-scrollbar-thumb {
+          background: #1e293b;
+          border-radius: 3px;
+      }
+      .sci-scroll::-webkit-scrollbar-thumb:hover {
+          background: #334155;
+      }
+
+      /* Scientific Crisp Rendering */
+      .rendering-pixelated {
+        image-rendering: pixelated;
+        image-rendering: -moz-crisp-edges;
+        image-rendering: crisp-edges;
+      }
+      
+      /* --- GLOBAL MARKDOWN VISIBILITY OVERRIDES --- */
+      /* Ensures text is visible against dark sci-fi backgrounds */
+      
+      .markdown-content {
+        color: #cbd5e1; /* slate-300 */
+        font-size: 0.9rem;
+      }
+      
+      .markdown-content strong {
+         color: #60a5fa !important; /* science-400 */
+         font-weight: 700;
+      }
+      
+      .markdown-content h1, 
+      .markdown-content h2, 
+      .markdown-content h3, 
+      .markdown-content h4 {
+         color: #e2e8f0 !important;
+         font-family: 'Rajdhani', sans-serif;
+         font-weight: 700;
+         margin-top: 1em;
+         margin-bottom: 0.4em;
+         line-height: 1.2;
+      }
+      
+      /* Explicitly constrain heading sizes for dashboard panels */
+      .markdown-content h1 { font-size: 1.25rem !important; }
+      .markdown-content h2 { font-size: 1.1rem !important; }
+      .markdown-content h3 { font-size: 1rem !important; color: #06b6d4 !important; }
+      .markdown-content h4 { font-size: 0.95rem !important; }
+      
+      .markdown-content ul, .markdown-content ol {
+         list-style-position: inside;
+         margin-top: 0.5em;
+         margin-bottom: 0.5em;
+      }
+      
+      .markdown-content li {
+         color: #cbd5e1;
+         margin-bottom: 0.25em;
+      }
+      
+      .markdown-content li::marker {
+         color: #3b82f6 !important; /* science-500 */
+      }
+      
+      .markdown-content a {
+         color: #06b6d4 !important;
+         text-decoration: none;
+         border-bottom: 1px dotted #06b6d4;
+      }
+      
+      .markdown-content a:hover {
+         color: #fff !important;
+      }
+      
+      .markdown-content code {
+         background: rgba(0,0,0,0.3);
+         padding: 2px 4px;
+         border-radius: 4px;
+         font-family: 'JetBrains Mono', monospace;
+         color: #f472b6; /* pink-400 */
+         font-size: 0.85em;
+      }
+      
+      /* Ensure code blocks don't overflow horizontally if they mistakenly appear */
+      .markdown-content pre {
+        white-space: pre-wrap !important;
+        word-wrap: break-word !important;
+        background: #0b101b !important;
+        border: 1px solid #1e293b !important;
+        color: #e2e8f0 !important;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.8em;
+      }
+
+      .markdown-content blockquote {
+         border-left: 3px solid #3b82f6;
+         padding-left: 1rem;
+         font-style: italic;
+         color: #94a3b8;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.31.0",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.556.0",
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+    "ngl": "https://unpkg.com/ngl@2.0.0-dev.37/dist/ngl.esm.js",
+    "react-markdown": "https://esm.sh/react-markdown@9?bundle",
+    "remark-gfm": "https://esm.sh/remark-gfm@4?bundle"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
