@@ -86,7 +86,7 @@ const ContactMap: React.FC<{ sequence: string; structureMap?: string }> = ({ seq
       if (!ctx) return;
 
       // Seed random for consistent visualization of the same sequence
-      let seed = sequence.length;
+      let seed = (sequence || '').length;
       const random = () => {
          const x = Math.sin(seed++) * 10000;
          return x - Math.floor(x);
@@ -96,13 +96,12 @@ const ContactMap: React.FC<{ sequence: string; structureMap?: string }> = ({ seq
       const pixelSize = canvas.width / size;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const seqLen = sequence.length || 1;
-
+      
       for (let x = 0; x < size; x++) {
          for (let y = 0; y < size; y++) {
             
             // Filter Logic based on Secondary Structure
-            if (structureMap) {
+            if (structureMap && structureMap.length > 0) {
                // Map grid coordinate to sequence index
                const idxX = Math.floor(x * (structureMap.length / size));
                const idxY = Math.floor(y * (structureMap.length / size));
@@ -207,7 +206,8 @@ const ContactMap: React.FC<{ sequence: string; structureMap?: string }> = ({ seq
 
 const StructurePropensityStrip: React.FC<{ sequence: string }> = ({ sequence }) => {
    // Limit to first 60 residues for visual clarity in this widget
-   const displaySeq = sequence.slice(0, 60).toUpperCase();
+   const safeSequence = sequence || "";
+   const displaySeq = safeSequence.slice(0, 60).toUpperCase();
    const [visible, setVisible] = useState({ H: true, E: true, C: true });
 
    // Color scale helpers - UPDATED to match ProteinViewer (Helix=Purple, Sheet=Cyan)
@@ -587,7 +587,7 @@ const AnalyticsView: React.FC = () => {
                            location={analysisResult.subcellularLocalization.location} 
                            confidence={analysisResult.subcellularLocalization.confidence} 
                         />
-                        {analysisResult.subcellularLocalization.signals && analysisResult.subcellularLocalization.signals.length > 0 && (
+                        {Array.isArray(analysisResult.subcellularLocalization.signals) && analysisResult.subcellularLocalization.signals.length > 0 && (
                            <div className="mt-4 flex gap-2 flex-wrap">
                               {analysisResult.subcellularLocalization.signals.map((sig, i) => (
                                  <div key={i} className="text-[9px] font-mono px-2 py-1 rounded bg-science-900 border border-science-700 text-slate-300">
@@ -639,7 +639,7 @@ const AnalyticsView: React.FC = () => {
                     </div>
 
                      {/* CLINICAL SIGNIFICANCE (NEW) */}
-                    {analysisResult.clinicalSignificance && (
+                    {Array.isArray(analysisResult.clinicalSignificance) && analysisResult.clinicalSignificance.length > 0 && (
                        <div className="p-4 bg-red-950/20 border border-red-500/20 rounded-xl">
                           <div className="flex items-center gap-2 mb-4 border-b border-red-500/20 pb-2">
                              <ShieldAlert className="w-3 h-3 text-red-500" />
@@ -662,7 +662,7 @@ const AnalyticsView: React.FC = () => {
                           <label className="text-[10px] font-mono text-science-400 uppercase">Folding Analysis</label>
                        </div>
                        <div className="space-y-3">
-                        {analysisResult.foldingTendencies && analysisResult.foldingTendencies.map((trait, i) => (
+                        {Array.isArray(analysisResult.foldingTendencies) && analysisResult.foldingTendencies.map((trait, i) => (
                            <div key={i} className="flex items-start gap-3 group">
                               <ChevronRight className="w-3 h-3 text-science-500 mt-1 shrink-0 group-hover:text-science-accent transition-colors" />
                               <span className="text-sm text-slate-300 font-light leading-relaxed">{trait}</span>

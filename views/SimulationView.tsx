@@ -22,10 +22,10 @@ const SimulationView: React.FC = () => {
   const [isRunningMD, setIsRunningMD] = useState(false);
   const [mdData, setMdData] = useState<{ energy: number[], rmsd: number[] }>({ energy: [], rmsd: [] });
   
-  // Physics Simulation State Refs
+  // Physics Simulation State Refs (for chart data generation only)
   const simTimeRef = useRef(0);
-  const energyRef = useRef(-4000); // Starting Potential Energy (kJ/mol)
-  const rmsdRef = useRef(0.2); // Starting RMSD (Angstrom)
+  const energyRef = useRef(-4000); 
+  const rmsdRef = useRef(0.2); 
 
   // Handle Voice Commands
   useEffect(() => {
@@ -49,24 +49,26 @@ const SimulationView: React.FC = () => {
            simTimeRef.current += 1;
            const t = simTimeRef.current;
            
-           // Physics-based Equilibration Simulation
-           // Energy: Exponential decay towards equilibrium + thermal fluctuation
+           // Generate Telemetry Data
            const targetEnergy = -6500;
-           const k_e = 0.05; // Decay rate
-           const noise_e = (Math.random() - 0.5) * 50; // Thermal noise
+           const k_e = 0.05; 
+           const noise_e = (Math.random() - 0.5) * 50; 
            const newEnergy = targetEnergy + (energyRef.current - targetEnergy) * Math.exp(-k_e) + noise_e;
            energyRef.current = newEnergy; 
 
-           // RMSD: Asymptotic rise to plateau
            const targetRMSD = 2.5;
            const k_r = 0.03;
            const noise_r = (Math.random() - 0.5) * 0.05;
            const newRMSD = targetRMSD - (targetRMSD - 0.2) * Math.exp(-k_r * t) + noise_r;
 
-           setMdData(prev => ({
-              energy: [...prev.energy, newEnergy].slice(-40),
-              rmsd: [...prev.rmsd, newRMSD].slice(-40)
-           }));
+           setMdData(prev => {
+              const safeEnergy = Array.isArray(prev.energy) ? prev.energy : [];
+              const safeRmsd = Array.isArray(prev.rmsd) ? prev.rmsd : [];
+              return {
+                energy: [...safeEnergy, newEnergy].slice(-40),
+                rmsd: [...safeRmsd, newRMSD].slice(-40)
+              };
+           });
         }, 100); 
      }
      return () => clearInterval(interval);
@@ -104,16 +106,29 @@ const SimulationView: React.FC = () => {
                </div>
                <div className="space-y-4 pt-4 border-t border-science-800">
                   <label className="text-xs font-display font-bold text-white uppercase tracking-wider">Thermodynamics</label>
-                  <NumberInput label="Temperature (K)" value={mdParams.temperature} onChange={(v) => setMdParams({...mdParams, temperature: Number(v)})} />
+                  
+                  <div className="bg-science-950 border border-science-800 rounded p-2 flex flex-col gap-2">
+                     <div className="flex justify-between items-center">
+                        <label className="text-[10px] text-slate-500 font-mono uppercase">Temperature</label>
+                        <span className="text-xs font-mono text-science-accent">{mdParams.temperature} K</span>
+                     </div>
+                     <input 
+                        type="range" 
+                        min="250" 
+                        max="400" 
+                        step="1"
+                        value={mdParams.temperature} 
+                        onChange={(e) => setMdParams({...mdParams, temperature: Number(e.target.value)})} 
+                        className="w-full h-1.5 bg-science-900 rounded-lg appearance-none cursor-pointer accent-science-accent hover:accent-white transition-all"
+                     />
+                     <div className="flex justify-between text-[8px] text-slate-600 font-mono">
+                        <span>250K</span>
+                        <span>400K</span>
+                     </div>
+                  </div>
+
                   <NumberInput label="Pressure (Bar)" value={mdParams.pressure} onChange={(v) => setMdParams({...mdParams, pressure: Number(v)})} />
                   <NumberInput label="Duration (ns)" value={mdParams.duration} onChange={(v) => setMdParams({...mdParams, duration: Number(v)})} />
-               </div>
-               <div className="space-y-2">
-                  <label className="text-[10px] text-slate-500 font-mono uppercase">Solvent Model</label>
-                  <select value={mdParams.solvent} onChange={(e) => setMdParams({...mdParams, solvent: e.target.value as any})} className="w-full bg-science-950 border border-science-800 rounded px-2 py-2 text-xs text-white outline-none">
-                     <option>Explicit Water</option>
-                     <option>Implicit Solvent</option>
-                  </select>
                </div>
             </div>
             <div className="p-4 border-t border-science-800 bg-science-900/50">
@@ -134,7 +149,6 @@ const SimulationView: React.FC = () => {
                </div>
             </div>
             <div className="w-full h-full bg-black">
-               {/* PASSING SIMULATION STATE TO VIEWER FOR VISUAL EFFECTS */}
                <ProteinViewer pdbId={mdParams.targetPdb} isSimulating={isRunningMD} />
             </div>
             {isRunningMD && (
@@ -154,13 +168,13 @@ const SimulationView: React.FC = () => {
                   title="Potential Energy" 
                   unit="kJ/mol"
                   color="bg-orange-500" 
-                  dataPoints={mdData.energy.length > 0 ? mdData.energy : Array(40).fill(-6500)} 
+                  dataPoints={(mdData.energy && mdData.energy.length > 0) ? mdData.energy : Array(40).fill(-6500)} 
                />
                <TelemetryChart 
                   title="RMSD (Backbone)" 
                   unit="Å"
                   color="bg-cyan-500" 
-                  dataPoints={mdData.rmsd.length > 0 ? mdData.rmsd : Array(40).fill(0)} 
+                  dataPoints={(mdData.rmsd && mdData.rmsd.length > 0) ? mdData.rmsd : Array(40).fill(0)} 
                />
             </div>
          </div>

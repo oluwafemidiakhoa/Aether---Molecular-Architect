@@ -1,9 +1,13 @@
+
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { GoogleGenAI, LiveServerMessage, Modality, FunctionDeclaration, Type, Tool } from "@google/genai";
 import { ViewMode } from '../types';
 
 // --- AUDIO UTILS ---
 function floatTo16BitPCM(input: Float32Array): Int16Array {
+  // Guard against undefined input causing length access error
+  if (!input) return new Int16Array(0);
+
   const output = new Int16Array(input.length);
   for (let i = 0; i < input.length; i++) {
     const s = Math.max(-1, Math.min(1, input[i]));
@@ -296,7 +300,11 @@ export const useLiveAgent = (onChangeView: (mode: ViewMode) => void) => {
           },
           onerror: (err) => {
             console.error("Live API Error:", err);
-            if (err.message?.includes("Network error")) {
+            const msg = (err as any).message || JSON.stringify(err);
+            if (msg.includes("403") || msg.includes("Permission denied") || msg.includes("PERMISSION_DENIED")) {
+                window.dispatchEvent(new Event('RESET_API_KEY'));
+                setError("Access Denied. Please reset API key.");
+            } else if (msg.includes("Network error")) {
                setError("Connection failed. Check network or permissions.");
             } else {
                setError("Voice connection disrupted.");

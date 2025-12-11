@@ -68,3 +68,5 @@ export interface VoiceCommand {
   type: 'RUN_ALPHAFOLD' | 'RUN_ANALYTICS' | 'RUN_GENOMICS' | 'RUN_SIMULATION';
   payload: any;
 }
+
+export type AspectRatio = '1:1' | '2:3' | '3:2' | '3:4' | '4:3' | '9:16' | '16:9' | '21:9';

@@ -42,6 +42,34 @@ Aether operates as a React SPA with a "thin client, fat model" architecture. It 
 
 ---
 
+## 📂 Repository Structure
+
+```
+src/
+├── index.html                   # Entry point
+├── index.tsx                    # React Root
+├── App.tsx                      # Main Application Router & Layout
+├── types.ts                     # TypeScript Interfaces
+├── services/
+│   └── gemini.ts                # Gemini API Client (Reasoning/Vision/Search)
+├── hooks/
+│   ├── useLiveAgent.ts          # WebSocket Hook for Gemini Live API
+│   └── useLogStream.ts          # Simulation log generation hook
+├── components/
+│   ├── ProteinViewer.tsx        # NGL.js 3D Molecular Viewer
+│   ├── SystemGuide.tsx          # Interactive Manual & Architecture Docs
+│   ├── VoiceOrb.tsx             # Live API Visual Indicator
+│   └── Shared.tsx               # Reusable UI Components
+└── views/
+    ├── DashboardView.tsx        # Hero, Multimodal Vision, Generative Studio
+    ├── AlphaFoldView.tsx        # Engineering Core (Protein/DNA/RNA/Ligand)
+    ├── GenomicsView.tsx         # Genomic Variant Analysis
+    ├── SimulationView.tsx       # Molecular Dynamics Simulation
+    └── AnalyticsView.tsx        # Structural Profiling & Charts
+```
+
+---
+
 ## 🛠️ Technology Stack
 
 *   **Frontend**: React 19, TypeScript, Tailwind CSS (Custom "Science" Theme).

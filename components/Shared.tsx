@@ -1,3 +1,4 @@
+
 import React from 'react';
 
 export const NavTab: React.FC<{ active: boolean; onClick: () => void; icon: React.ReactNode; label: string }> = ({ active, onClick, icon, label }) => (
@@ -67,17 +68,28 @@ export const ImpactCard: React.FC<{ icon: React.ReactNode; title: string; desc: 
 );
 
 export const TelemetryChart: React.FC<{ title: string; color: string; dataPoints: number[]; unit?: string }> = ({ title, color, dataPoints, unit }) => {
-  const max = Math.max(...dataPoints, 10);
-  const min = Math.min(...dataPoints, 0);
-  const range = max - min || 1;
-  const lastValue = dataPoints[dataPoints.length - 1] || 0;
+  // Use a default empty array if dataPoints is undefined or null
+  const safeData = Array.isArray(dataPoints) && dataPoints.length > 0 ? dataPoints : [0, 0];
+  
+  // Calculate Min/Max with fallback to avoid Infinity issues
+  let max = Math.max(...safeData);
+  let min = Math.min(...safeData);
+  
+  // Handle flat-line data or zero variance
+  if (max === min) {
+     max += 5;
+     min -= 5;
+  }
+  
+  const range = max - min;
+  const lastValue = safeData[safeData.length - 1];
 
   return (
     <div className="w-full h-36 bg-science-950/50 border border-science-800 rounded p-3 flex flex-col relative overflow-hidden">
        <div className="flex justify-between items-center mb-2 z-10">
           <span className="text-[10px] font-mono uppercase text-slate-500">{title}</span>
           <span className={`text-xs font-mono font-bold ${color.replace('bg-', 'text-')}`}>
-             {lastValue.toFixed(2)} {unit}
+             {lastValue !== undefined ? lastValue.toFixed(2) : '0.00'} {unit}
           </span>
        </div>
        
@@ -90,13 +102,17 @@ export const TelemetryChart: React.FC<{ title: string; color: string; dataPoints
        </div>
 
        <div className="flex-1 flex items-end gap-[2px] relative z-0">
-          {dataPoints.map((v, i) => (
-             <div 
-               key={i} 
-               className={`flex-1 ${color} opacity-80 hover:opacity-100 transition-all rounded-t-[1px]`}
-               style={{ height: `${((v - min) / range) * 80 + 5}%` }}
-             ></div>
-          ))}
+          {safeData.map((v, i) => {
+             // Safe normalize
+             const heightPercent = range > 0 ? ((v - min) / range) * 80 + 5 : 5;
+             return (
+               <div 
+                 key={i} 
+                 className={`flex-1 ${color} opacity-80 hover:opacity-100 transition-all rounded-t-[1px]`}
+                 style={{ height: `${heightPercent}%` }}
+               ></div>
+             );
+          })}
        </div>
     </div>
   );
